@@ -1,0 +1,53 @@
+import requests
+
+city = input("Enter city: ")
+country = input("Enter country: ")
+
+print("\nChoose Prayer Time Calculation Method:")
+print("1 - Karachi (Pakistan)")
+print("2 - ISNA (North America)")
+print("3 - Muslim World League")
+print("4 - Umm Al-Qura (Makkah)")
+print("5 - Egypt")
+
+try:
+    method = int(input("Enter method number: "))
+except ValueError:
+    print("❌ Please enter a valid number")
+    exit()
+
+if method not in [1, 2, 3, 4, 5]:
+    print("❌ Invalid method selected")
+    exit()
+
+params = {
+    "city": city,
+    "country": country,
+    "method": method  # method = rulebook 📖
+#Same city, same date — but different scholars → slightly different times.
+}
+response = requests.get(
+    "https://api.aladhan.com/v1/timingsByCity",
+    params=params
+
+)
+
+
+if response.status_code != 200:
+    print("❌ API Error")
+    exit()
+
+data = response.json()
+
+if data["code"] != 200:
+    print("❌ Invalid city or country")
+    exit()
+
+timings = data["data"]["timings"]
+date = data["data"]["date"]["readable"]
+
+print(f"\n🗓 Date: {date}")
+print("🕌 Prayer Times:\n")
+
+for prayer in ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]:
+    print(f"{prayer}: {timings[prayer]}")
